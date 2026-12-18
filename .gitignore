@@ -1,0 +1,22 @@
+# ROS 2 build artifacts
+build/
+install/
+log/
+__pycache__/
+*.pyc
+.vscode/
+
+# Warm-up packages (kept local)
+src/battery_monitor/
+src/turtle_patrol/
+src/wall_avoider/
+src/watch_dog/
+
+# Non-Nav2 launch files
+src/robot_bringup/launch/circle.launch.py
+src/robot_bringup/launch/gazebo_circle.launch.py
+src/robot_bringup/launch/gazebo_square.launch.py
+src/robot_bringup/launch/heartbeat.launch.py
+src/robot_bringup/launch/square.launch.py
+src/robot_bringup/launch/wall_avoider.launch.py
+src/robot_bringup/launch/watchdog.launch.py
