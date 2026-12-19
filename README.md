@@ -2,7 +2,7 @@
 
 ![Autonomous Nav2 Navigation Demo](demo.gif)
 
-This project focuses on the **Nav2** stack in **ROS 2 Jazzy** and **Gazebo Harmonic**: mapping an L-shaped arena with `slam_toolbox`, localizing with AMCL, and sending autonomous navigation goals in RViz2.
+This project focuses on the **Nav2** stack in **ROS 2 Jazzy** and **Gazebo Harmonic**: mapping an L-shaped arena with `slam_toolbox`, localizing with Advanced Monte-Carlo Localization (AMCL), and sending autonomous navigation goals in RViz2.
 
 ## What Is Inside
 - `src/my_bot_description`: Differential-drive robot URDF with `base_footprint`, physics collisions/inertia, 2D `gpu_lidar`, and Gazebo plugins (`DiffDrive`, `Sensors`, `JointStatePublisher`).
