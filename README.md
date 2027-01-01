@@ -1,43 +1,36 @@
-# ROS 2 Jazzy Nav2 Autonomous Mobile Robot
+# Autonomous Mobile Robot — ROS 2 Jazzy & Nav2
 
-![Autonomous Nav2 Navigation Demo](demo.gif)
+ROS 2 Jazzy | Gazebo Harmonic | Nav2 | SLAM Toolbox | AMCL
 
-This project focuses on the **Nav2** stack in **ROS 2 Jazzy** and **Gazebo Harmonic**: mapping an L-shaped arena with `slam_toolbox`, localizing with Advanced Monte-Carlo Localization (AMCL), and sending autonomous navigation goals in RViz2.
+An autonomous differential-drive robot built in URDF and simulated in Gazebo Harmonic, performing occupancy mapping, Monte Carlo localization, and real-time obstacle avoidance.
 
-## What Is Inside
-- `src/my_bot_description`: Differential-drive robot URDF with `base_footprint`, physics collisions/inertia, 2D `gpu_lidar`, and Gazebo plugins (`DiffDrive`, `Sensors`, `JointStatePublisher`).
-- `src/robot_bringup`: Gazebo world (`l_arena.sdf`), `ros_gz_bridge` setup, saved occupancy grid (`maps/my_arena.yaml` and `maps/my_arena.pgm`), and tuned Nav2 config (`config/nav2_params.yaml`).
+![Navigation Demo](demo.gif)
 
-## Key Nav2 Setup Notes
-- **Controller:** Switched `FollowPath` from `MPPIController` to `RegulatedPurePursuitController` for lower CPU load and steady path tracking on a laptop.
-- **Costmaps and tolerances:** Lowered `inflation_radius` to `0.35` m so the robot fits cleanly past the inner obstacle box and around the 90-degree corner, increased `progress_checker.movement_time_allowance` to `25.0` s for in-place turns, and enabled A* in `NavfnPlanner`.
-- **Velocity chain:** Ran with `use_composition:=False` so each server runs as its own process (`controller_server` -> `velocity_smoother` -> `collision_monitor` -> `/cmd_vel`).
+## 1. Navigation Architecture
 
-## How to Run
+Add a Mermaid block in GitHub using `mermaid` fencing:
+- **Sensors & Sim:** 2D GPU LiDAR and wheel odometry synced via `ros_gz_bridge`
+- **Localization:** `slam_toolbox` for map generation and AMCL for particle-filter pose tracking
+- **Planning & Control:** A* global planner feeding a Regulated Pure Pursuit path tracker, velocity smoother, and collision monitor before publishing `/cmd_vel`
 
-### 1. Build
-```bash
-colcon build --packages-select my_bot_description robot_bringup
-source install/setup.bash
-```
+## 2. Package Overview
 
-### 2. Start Gazebo and the ROS-Gazebo Bridge
-```bash
-export GZ_IP=127.0.0.1
-ros2 launch robot_bringup sim.launch.py
-```
+* **Robot Model (`my_bot_description`):** Custom differential-drive chassis with inertial properties, collision geometry, planar laser scanner, and Gazebo physics plugins.
+* **Simulation & Config (`robot_bringup`):** Custom L-shaped test world, topic bridge configuration, pre-built occupancy grid maps, and tuned Nav2 YAML parameters.
 
-### 3. Start Nav2 and RViz2
-```bash
-ros2 launch nav2_bringup bringup_launch.py \
-  use_sim_time:=true \
-  autostart:=true \
-  use_composition:=False \
-  map:=\$(pwd)/src/robot_bringup/maps/my_arena.yaml \
-  params_file:=\$(pwd)/src/robot_bringup/config/nav2_params.yaml
-```
-In another terminal:
-```bash
-ros2 launch nav2_bringup rviz_launch.py use_sim_time:=true
-```
-Set **2D Pose Estimate** in RViz2 so `/scan` lines up with `/map`, then send a **Nav2 Goal** inside open space.
+## 3. Control & Costmap Tuning
+
+* **Path Tracker Choice:** Selected Regulated Pure Pursuit over MPPI to maintain smooth cornering while keeping CPU usage low on standard laptop hardware.
+* **Tight-Space Clearance:** Set costmap inflation radius to `0.35 m` and extended progress checker time allowance to `25.0 s` so the robot clears narrow 90-degree turns without aborting.
+* **Modular Execution:** Launched Nav2 servers as standalone processes (`use_composition:=False`) for transparent topic inspection across the velocity pipeline.
+
+## 4. Launch Workflow
+
+1. **Compile:** Build both packages with `colcon build` and source `install/setup.bash`.
+2. **Start World:** Set `GZ_IP=127.0.0.1` and launch the Gazebo simulation and bridge script.
+3. **Run Navigation:** Start `nav2_bringup` with `use_sim_time:=true` pointing to your saved map and parameter file, then open RViz2 to set the initial 2D pose and send navigation goals.
+
+## 5. Engineering Roadmap
+
+* **Dynamic Obstacles:** Introduce moving actors in Gazebo to benchmark local replanning and recovery behaviors.
+* **Sensor Fusion:** Combine wheel odometry with a simulated IMU using `robot_localization` (EKF) to reduce drift during sharp rotations.
