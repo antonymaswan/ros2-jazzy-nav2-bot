@@ -8,10 +8,14 @@ An autonomous differential-drive robot built in URDF and simulated in Gazebo Har
 
 ## 1. Navigation Architecture
 
-Add a Mermaid block in GitHub using `mermaid` fencing:
-- **Sensors & Sim:** 2D GPU LiDAR and wheel odometry synced via `ros_gz_bridge`
-- **Localization:** `slam_toolbox` for map generation and AMCL for particle-filter pose tracking
-- **Planning & Control:** A* global planner feeding a Regulated Pure Pursuit path tracker, velocity smoother, and collision monitor before publishing `/cmd_vel`
+```mermaid
+flowchart LR
+    A[Gazebo Sim\n2D LiDAR & Odometry] --> B[ros_gz_bridge\n/scan, /odom, /tf]
+    B --> C[AMCL & Map Server\nPose Estimation]
+    C --> D[Nav2 Planner\nA* Global Path]
+    D --> E[Regulated Pure Pursuit\n& Velocity Smoother]
+    E --> F[Collision Monitor\nSafe /cmd_vel]
+```
 
 ## 2. Package Overview
 
